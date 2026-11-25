@@ -1,4 +1,4 @@
-# Kampüs Etkinlikleri — Full-Stack (Sprint 5 & Sprint 8)
+# Kampüs Etkinlikleri — Full-Stack (Sprint 5 & Sprint 9)
 
 **Frontend Canlı Link (Vercel):** https://hasanbasrikaplan-frontend.vercel.app/
 
@@ -22,11 +22,12 @@ kampus-etkinlik/
 │   │   ├── server.js          # DB bağlantısı ve port dinleme
 │   │   ├── seed.js            # MongoDB seed çalıştırma script'i
 │   │   ├── config/            # database.js (Mongoose bağlantı modülü)
+│   │   ├── utils/             # date.js (GG-AA-YYYY tarih parse & formatlama)
 │   │   ├── models/            # event-model.js (Mongoose Schema & Model)
 │   │   ├── routes/            # event-routes.js
-│   │   ├── controllers/       # event-controller.js (MongoDB CRUD metodları)
-│   │   └── data/              # seed-events.js (Özgün başlangıç etkinlikleri)
-│   ├── requests/              # kampus-api.json (Postman Collection v2.1)
+│   │   ├── controllers/       # event-controller.js (MongoDB CRUD ve sorgu metodları)
+│   │   └── data/              # seed-events.js (Özgün başlangıç etkinlikleri, geçmiş & gelecek tarihli)
+│   ├── requests/              # kampus-api.json (Collection v2.1) & run-results.json
 │   ├── .env.example           # Örnek çevre değişkenleri (PORT & MONGODB_URI)
 │   ├── .gitignore             # node_modules ve .env koruması
 │   └── README.md              # Backend REST API sözleşmesi ve dokümantasyonu
@@ -34,7 +35,7 @@ kampus-etkinlik/
 
 ---
 
-## Backend — Sprint 8 (MongoDB ve Mongoose)
+## Backend — Sprint 9 (Tam CRUD: PATCH, DELETE ve Sorgular)
 
 Backend, verileri MongoDB Atlas üzerinde kalıcı olarak saklayan Node.js + Express + Mongoose REST API servisidir.
 
@@ -43,9 +44,12 @@ Backend, verileri MongoDB Atlas üzerinde kalıcı olarak saklayan Node.js + Exp
 | Yöntem | Uç Nokta | Açıklama | Yanıt Kodu |
 |:---|:---|:---|:---|
 | **GET** | `/health` | Sağlık kontrolü ve öğrenci no (`2311012812`) | `200 OK` |
-| **GET** | `/events` | Tüm etkinlik listesi (filtreleme: `?category=...`) | `200 OK` |
+| **GET** | `/events` | Tüm etkinlik listesi (filtreleme & arama: `?search=...&category=...`) | `200 OK` |
+| **GET** | `/events/upcoming` | Yaklaşan etkinlikler (tarihe göre sıralı, geçmiş tarihliler hariç) | `200 OK` |
 | **GET** | `/events/:id` | MongoDB `_id` ile tekil etkinlik detayı | `200 OK` / `404 Not Found` |
-| **POST** | `/events` | Yeni etkinlik ekleme (Schema doğrulama) | `201 Created` / `400 Bad Request` |
+| **POST** | `/events` | Yeni etkinlik ekleme (Schema ve tarih doğrulama) | `201 Created` / `400 Bad Request` |
+| **PATCH** | `/events/:id` | Etkinlik güncelleme (sadece gönderilen alanlar güncellenir) | `200 OK` / `400 Bad Request` / `404 Not Found` |
+| **DELETE** | `/events/:id` | Etkinlik silme (gövdesiz yanıt) | `204 No Content` / `404 Not Found` |
 
 ### Backend Çalıştırma
 
@@ -54,6 +58,14 @@ cd backend
 npm install
 npm run seed  # Veritabanını 6 özgün etkinlikle doldurur
 npm run dev   # Geliştirme sunucusunu başlatır
+```
+
+### Newman Testlerini Çalıştırma
+
+```bash
+newman run https://webdersi.vercel.app/test.json
+# veya
+npm test
 ```
 
 ---

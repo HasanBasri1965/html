@@ -2,57 +2,57 @@
 
 export const seedEvents = [
   {
-    title: "Bilişim ve Kariyer Zirvesi 2026",
+    title: "Kariyer Günleri 2026",
     category: "Seminer",
     capacity: 120,
-    date: "2026-10-14",
+    date: "01-12-2026",
     time: "13:30",
     location: "Merkez Konferans Salonu",
     description: "Yazılım sektörünün öncü mühendisleriyle kariyer planlaması ve staj olanakları üzerine kapsamlı seminer."
   },
   {
-    title: "Mobil Uygulama Geliştirme Atölyesi",
+    title: "Robotik Atölyesi",
     category: "Atölye",
     capacity: 25,
-    date: "2026-10-22",
+    date: "15-10-2026",
     time: "10:00",
     location: "Bilgisayar Laboratuvarı 2",
-    description: "React Native ve Expo kullanarak sıfırdan mobil uygulama prototipi hazırlama atölyesi."
+    description: "Robotik kodlama ve prototip geliştirme atölyesi."
   },
   {
-    title: "Bulut Bilişim ve DevOps Söyleşisi",
+    title: "Siber Güvenlik Söyleşisi",
     category: "Söyleşi",
     capacity: 60,
-    date: "2026-10-28",
+    date: "08-12-2026",
     time: "14:00",
     location: "Mühendislik Amfi 1",
-    description: "Modern bulut mimarileri, Docker konteyner yönetimi ve CI/CD süreçleri üzerine deneyim paylaşımı."
+    description: "Modern siber güvenlik tehditleri ve korunma yöntemleri üzerine söyleşi."
   },
   {
-    title: "Full-Stack Web Geliştirme Atölyesi",
+    title: "Web Tasarım Atölyesi",
     category: "Atölye",
     capacity: 35,
-    date: "2026-11-04",
+    date: "05-11-2026",
     time: "15:00",
     location: "Bilgisayar Laboratuvarı 1",
-    description: "Node.js, Express ve REST API temelleriyle backend servisleri inşa etme uygulaması."
+    description: "Modern web tasarımı ve kullanıcı arayüzü geliştirme uygulaması."
   },
   {
-    title: "Yapay Zeka ve Veri Bilimi Sempozyumu",
-    category: "Seminer",
-    capacity: 150,
-    date: "2026-11-12",
-    time: "11:00",
-    location: "A Blok Konferans Salonu",
-    description: "Makine öğrenimi modelleri ve büyük dil modellerinin mühendislikteki güncel uygulama alanları."
-  },
-  {
-    title: "Açık Kaynak Hackathon ve Kodlama Maratonu",
+    title: "Kodlama Yarışması",
     category: "Yarışma",
     capacity: 40,
-    date: "2026-11-19",
+    date: "15-12-2026",
     time: "09:00",
     location: "Kütüphane Çalışma Salonu",
-    description: "Ekipler halinde açık kaynak projelere katkı sağlama ve problem çözme maratonu."
+    description: "Algoritma ve problem çözme yarışması."
+  },
+  {
+    title: "Yapay Zekâ Semineri",
+    category: "Seminer",
+    capacity: 150,
+    date: "17-12-2026",
+    time: "11:00",
+    location: "A Blok Konferans Salonu",
+    description: "Makine öğrenimi modelleri ve yapay zekâ teknolojileri semineri."
   }
 ];

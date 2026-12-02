@@ -1,4 +1,4 @@
-# Kampüs Etkinlikleri — Full-Stack (Sprint 5 & Sprint 9)
+# Kampüs Etkinlikleri — Full-Stack (Sprint 5 & Sprint 10)
 
 **Frontend Canlı Link (Vercel):** https://hasanbasrikaplan-frontend.vercel.app/
 
@@ -19,53 +19,49 @@ kampus-etkinlik/
 ├── backend/                   # Node.js + Express + MongoDB REST API (localhost:3000)
 │   ├── src/
 │   │   ├── app.js             # Express app, middleware ve route bağlantıları
-│   │   ├── server.js          # DB bağlantısı ve port dinleme
-│   │   ├── seed.js            # MongoDB seed çalıştırma script'i
+│   │   ├── server.js          # DB bağlantısı, JWT_SECRET kontrolü ve port dinleme
+│   │   ├── seed.js            # MongoDB seed çalıştırma script'i (seed kullanıcısı + etkinlikler)
 │   │   ├── config/            # database.js (Mongoose bağlantı modülü)
+│   │   ├── middleware/        # auth.js (Bearer JWT doğrulama middleware'i)
 │   │   ├── utils/             # date.js (GG-AA-YYYY tarih parse & formatlama)
-│   │   ├── models/            # event-model.js (Mongoose Schema & Model)
-│   │   ├── routes/            # event-routes.js
-│   │   ├── controllers/       # event-controller.js (MongoDB CRUD ve sorgu metodları)
+│   │   ├── models/            # event-model.js, user-model.js (Mongoose Schema & Model)
+│   │   ├── routes/            # auth-routes.js, event-routes.js
+│   │   ├── controllers/       # auth-controller.js, event-controller.js
 │   │   └── data/              # seed-events.js (Özgün başlangıç etkinlikleri, geçmiş & gelecek tarihli)
-│   ├── requests/              # kampus-api.json (Collection v2.1) & run-results.json
-│   ├── .env.example           # Örnek çevre değişkenleri (PORT & MONGODB_URI)
+│   ├── requests/              # kampus-api.json & run-results.json
+│   ├── .env.example           # Örnek çevre değişkenleri (PORT, MONGODB_URI, JWT_SECRET, JWT_EXPIRES_IN)
 │   ├── .gitignore             # node_modules ve .env koruması
 │   └── README.md              # Backend REST API sözleşmesi ve dokümantasyonu
 ```
 
 ---
 
-## Backend — Sprint 9 (Tam CRUD: PATCH, DELETE ve Sorgular)
+## Backend — Sprint 10 (Kayıt, Giriş, JWT ve Sahiplik)
 
-Backend, verileri MongoDB Atlas üzerinde kalıcı olarak saklayan Node.js + Express + Mongoose REST API servisidir.
+Backend, verileri MongoDB Atlas üzerinde saklayan; `bcryptjs` ile parola hash'leme ve `jsonwebtoken` ile kimlik doğrulama / sahiplik kontrolü yapan REST API servisidir.
 
 ### REST API Uç Noktaları
 
-| Yöntem | Uç Nokta | Açıklama | Yanıt Kodu |
-|:---|:---|:---|:---|
-| **GET** | `/health` | Sağlık kontrolü ve öğrenci no (`2311012812`) | `200 OK` |
-| **GET** | `/events` | Tüm etkinlik listesi (filtreleme & arama: `?search=...&category=...`) | `200 OK` |
-| **GET** | `/events/upcoming` | Yaklaşan etkinlikler (tarihe göre sıralı, geçmiş tarihliler hariç) | `200 OK` |
-| **GET** | `/events/:id` | MongoDB `_id` ile tekil etkinlik detayı | `200 OK` / `404 Not Found` |
-| **POST** | `/events` | Yeni etkinlik ekleme (Schema ve tarih doğrulama) | `201 Created` / `400 Bad Request` |
-| **PATCH** | `/events/:id` | Etkinlik güncelleme (sadece gönderilen alanlar güncellenir) | `200 OK` / `400 Bad Request` / `404 Not Found` |
-| **DELETE** | `/events/:id` | Etkinlik silme (gövdesiz yanıt) | `204 No Content` / `404 Not Found` |
+| Yöntem | Uç Nokta | Açıklama | Yetki | Yanıt Kodu |
+|:---|:---|:---|:---|:---|
+| **GET** | `/health` | Sağlık kontrolü ve öğrenci no (`2311012812`) | Herkese açık | `200 OK` |
+| **POST** | `/auth/register` | Yeni kullanıcı kaydı (`name`, `email`, `password`) | Herkese açık | `201 Created` / `400` / `409` |
+| **POST** | `/auth/login` | Giriş yap ve JWT `token` al | Herkese açık | `200 OK` / `401 Unauthorized` |
+| **GET** | `/auth/me` | Giriş yapmış kullanıcının profilini getir | Bearer Token | `200 OK` / `401 Unauthorized` |
+| **GET** | `/events` | Tüm etkinlik listesi (`?search=...&category=...`) | Herkese açık | `200 OK` |
+| **GET** | `/events/upcoming` | Yaklaşan etkinlikler (tarihe göre sıralı) | Herkese açık | `200 OK` |
+| **GET** | `/events/:id` | MongoDB `_id` ile tekil etkinlik detayı | Herkese açık | `200 OK` / `404 Not Found` |
+| **POST** | `/events` | Yeni etkinlik ekleme (`owner` token'dan alınır) | Bearer Token | `201 Created` / `400` / `401` |
+| **PATCH** | `/events/:id` | Etkinlik güncelleme (yalnızca `owner`) | Bearer Token | `200 OK` / `400` / `401` / `403` / `404` |
+| **DELETE** | `/events/:id` | Etkinlik silme (yalnızca `owner`) | Bearer Token | `204 No Content` / `401` / `403` / `404` |
 
 ### Backend Çalıştırma
 
 ```bash
 cd backend
 npm install
-npm run seed  # Veritabanını 6 özgün etkinlikle doldurur
+npm run seed  # Veritabanını seed kullanıcısı ve 6 özgün etkinlikle doldurur
 npm run dev   # Geliştirme sunucusunu başlatır
-```
-
-### Newman Testlerini Çalıştırma
-
-```bash
-newman run https://webdersi.vercel.app/test.json
-# veya
-npm test
 ```
 
 ---

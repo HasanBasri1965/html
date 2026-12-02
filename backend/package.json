@@ -12,11 +12,13 @@
   "keywords": [],
   "author": "Hasan Basri Kaplan",
   "license": "ISC",
-  "description": "Kampüs Etkinlikleri - Sprint 9 Express REST API with MongoDB & Mongoose",
+  "description": "Kampüs Etkinlikleri - Sprint 10 Express REST API with MongoDB, Mongoose & JWT Auth",
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.12.2"
   },
   "devDependencies": {

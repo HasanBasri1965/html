@@ -1,6 +1,6 @@
-# Kampüs Etkinlikleri — Sprint 9 (Tam CRUD: PATCH, DELETE ve Sorgular)
+# Kampüs Etkinlikleri — Sprint 10 (Kayıt, Giriş, JWT ve Sahiplik)
 
-Bu proje, Kampüs Etkinlikleri uygulamasının Node.js, Express ve MongoDB / Mongoose ile geliştirilmiş REST API backend servisidir.
+Bu proje, Kampüs Etkinlikleri uygulamasının Node.js, Express, MongoDB / Mongoose, `bcryptjs` ve `jsonwebtoken` ile geliştirilmiş REST API backend servisidir.
 
 ## Kurulum ve Çalıştırma
 
@@ -19,10 +19,12 @@ cp .env.example .env
 ```env
 PORT=3000
 MONGODB_URI=mongodb+srv://<kullanıcı>:<şifre>@<cluster-adresi>/kampus
+JWT_SECRET=<uzun-rastgele-bir-anahtar>
+JWT_EXPIRES_IN=1h
 ```
 
 ### 3. Veritabanını Örnek Veriyle Doldurma (Seed)
-Başlangıç verilerini (en az 2'si geçmiş tarihli 6 adet özgün etkinlik) veritabanına eklemek için:
+Başlangıç verilerini (seed kullanıcısı ve en az 2'si geçmiş tarihli 6 adet özgün etkinlik) veritabanına eklemek için:
 ```bash
 npm run seed
 ```
@@ -46,51 +48,40 @@ Sunucu ayağa kalktığında:
 
 ## REST API Sözleşmesi
 
-| Yöntem (Method) | Uç Nokta (Endpoint) | Amaç | Başarılı | Hata |
-| :--- | :--- | :--- | :--- | :--- |
-| **GET** | `/health` | Sunucu sağlık kontrolü ve öğrenci no | `200 OK` | — |
-| **GET** | `/events` | Tüm etkinlik listesi (arama: `?search=...`, filtreleme: `?category=...`) | `200 OK` | — |
-| **GET** | `/events/upcoming` | Yaklaşan etkinlikler (tarihe göre sıralı, geçmiş tarihliler hariç) | `200 OK` | — |
-| **GET** | `/events/:id` | MongoDB `_id`sine göre tek bir etkinliği getir | `200 OK` | `404 Not Found` |
-| **POST** | `/events` | Yeni etkinlik oluştur (JSON body, "GG-AA-YYYY" tarih doğrulamalı) | `201 Created` | `400 Bad Request` |
-| **PATCH** | `/events/:id` | Etkinlik güncelleme (sadece gönderilen alanlar güncellenir) | `200 OK` | `400 Bad Request`, `404 Not Found` |
-| **DELETE** | `/events/:id` | Etkinlik silme (gövdesiz yanıt döner) | `204 No Content` | `404 Not Found` |
+| Yöntem | Uç Nokta | Amaç | Yetki | Başarılı | Hata |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **GET** | `/health` | Sunucu sağlık kontrolü ve öğrenci no | Herkese açık | `200 OK` | — |
+| **POST** | `/auth/register` | Yeni kullanıcı kaydı (`bcryptjs` hash) | Herkese açık | `201 Created` | `400`, `409` |
+| **POST** | `/auth/login` | Kullanıcı girişi ve JWT `token` üretimi | Herkese açık | `200 OK` | `401` |
+| **GET** | `/auth/me` | Token sahibi kullanıcıyı getir | Bearer Token | `200 OK` | `401` |
+| **GET** | `/events` | Tüm etkinlik listesi (`?search=...&category=...`) | Herkese açık | `200 OK` | — |
+| **GET** | `/events/upcoming` | Yaklaşan etkinlikler (tarihe göre sıralı) | Herkese açık | `200 OK` | — |
+| **GET** | `/events/:id` | MongoDB `_id`sine göre tek bir etkinliği getir | Herkese açık | `200 OK` | `404` |
+| **POST** | `/events` | Yeni etkinlik oluştur (`owner` token'dan alınır) | Bearer Token | `201 Created` | `400`, `401` |
+| **PATCH** | `/events/:id` | Etkinlik güncelle (yalnızca sahibi) | Bearer Token | `200 OK` | `400`, `401`, `403`, `404` |
+| **DELETE** | `/events/:id` | Etkinlik sil (yalnızca sahibi, gövdesiz yanıt) | Bearer Token | `204 No Content` | `401`, `403`, `404` |
 
 ---
 
 ## Durum Kodları (HTTP Status Codes)
 
 - **200 OK:** İstek başarıyla karşılandı.
-- **201 Created:** Yeni kayıt başarıyla oluşturuldu (`_id`, `createdAt`, `updatedAt` ile döner).
+- **201 Created:** Yeni kullanıcı veya etkinlik başarıyla oluşturuldu.
 - **204 No Content:** Silme işlemi başarılı, yanıt gövdesi yok (`res.status(204).end()`).
-- **400 Bad Request:** Şema doğrulama veya tür dönüştürme hatası (boş body, `_id` değiştirme girişimi, geçersiz enum/tarih kısıtı ihlali).
-- **404 Not Found:** Kaynak veya rota bulunamadı (geçersiz veya bulunamayan `_id` için 404 döner, 500 vermez).
-- **500 Internal Server Error:** Sunucu içi beklenmeyen hata (hata yakalayıcı middleware ile yönetilir).
+- **400 Bad Request:** Eksik alan, kısa parola, şema doğrulama veya değiştirilemez alan ihlali.
+- **401 Unauthorized:** Token yok, bozuk, `Bearer ` öneki eksik, süresi dolmuş ya da giriş bilgileri hatalı.
+- **403 Forbidden:** Geçerli token mevcut ancak kaynak başka bir kullanıcıya ait.
+- **404 Not Found:** Kaynak veya rota bulunamadı.
+- **409 Conflict:** E-posta adresi zaten kayıtlı.
+- **500 Internal Server Error:** Sunucu içi beklenmeyen hata.
 
 ### Standart Hata Yanıtı Formatı
-Tüm hata durumlarında API tutarlı JSON formatı döner:
 ```json
 {
   "error": {
     "message": "Event not found"
   }
 }
-```
-
----
-
-## Test İstekleri ve Collection Runner
-
-API'yi otomatik test etmek için 18 istek ve 45 assertion içeren testler `backend/requests/kampus-api.json` ve `https://webdersi.vercel.app/test.json` koleksiyonunda yer almaktadır.
-
-Test sonuçları `backend/requests/run-results.json` dosyasında dışa aktarılmıştır:
-- **Toplam İstek:** 18
-- **Toplam Test:** 45 (45 passed, 0 failed, 0 error)
-
-### Newman ile Test Etme:
-Backend çalışırken terminalde:
-```bash
-newman run https://webdersi.vercel.app/test.json
 ```
 
 ---

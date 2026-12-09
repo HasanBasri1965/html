@@ -1,9 +1,13 @@
 // src/components/events/EventDetail.tsx
 import { Link } from "react-router-dom";
 import type { CampusEvent } from "../../types/campus-event";
-import { formatDate } from "../../utils/format-date";
+import { useAuth } from "../../context/AuthContext";
+import { apiToInputDate, formatDate } from "../../utils/format-date";
 
 export default function EventDetail({ event }: { event: CampusEvent }) {
+  const { user } = useAuth();
+  const isOwner = Boolean(user && user._id === event.owner);
+
   return (
     <article className="detay">
       <div className="detay-ust">
@@ -23,8 +27,9 @@ export default function EventDetail({ event }: { event: CampusEvent }) {
           <dl>
             <dt>Tarih</dt>
             <dd>
-              <time dateTime={`${event.date}T${event.time}`}>
-                {formatDate(event.date)}, {event.time}
+              <time dateTime={`${apiToInputDate(event.date)}T${event.time}`}>
+                {formatDate(event.date)}
+                {event.time ? `, ${event.time}` : ""}
               </time>
             </dd>
             <dt>Yer</dt>
@@ -44,9 +49,11 @@ export default function EventDetail({ event }: { event: CampusEvent }) {
         <Link className="buton" to="/events">
           ← Listeye dön
         </Link>
-        <Link className="buton" to={`/admin/${event.id}/edit`}>
-          Bu etkinliği güncelle
-        </Link>
+        {isOwner && (
+          <Link className="buton" to={`/admin/${event._id}/edit`}>
+            Bu etkinliği güncelle
+          </Link>
+        )}
       </p>
     </article>
   );

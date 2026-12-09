@@ -18,7 +18,7 @@ export default function Header() {
   const { events } = useEvents();
 
   const match = matchPath("/events/:id", pathname) ?? matchPath("/admin/:id/edit", pathname);
-  const matchedEvent = match ? events.find((e) => e.id === (match.params.id ?? "")) : undefined;
+  const matchedEvent = match ? events.find((e) => e._id === (match.params.id ?? "")) : undefined;
   const currentRoute = routeMeta.find((r) => matchPath(r.path, pathname));
 
   const title = matchedEvent ? matchedEvent.title : currentRoute ? currentRoute.title : "Sayfa Bulunamadı";

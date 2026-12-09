@@ -1,6 +1,10 @@
 // src/pages/RegisterPage.tsx
+import axios from "axios";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { register as registerApi } from "../api/auth-service";
+import { getErrorMessage } from "../api/client";
+import { useAuth } from "../context/AuthContext";
 
 export default function RegisterPage() {
   const [name, setName] = useState("");
@@ -13,10 +17,16 @@ export default function RegisterPage() {
     password?: string;
     password2?: string;
   }>({});
-  const [success, setSuccess] = useState(false);
+  const [apiError, setApiError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  function handleSubmit(e: React.FormEvent) {
+  const { login } = useAuth();
+  const navigate = useNavigate();
+
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (submitting) return;
+
     const errs: {
       name?: string;
       email?: string;
@@ -38,14 +48,34 @@ export default function RegisterPage() {
     }
 
     setErrors(errs);
-    setSuccess(Object.keys(errs).length === 0);
+    setApiError("");
+    if (Object.keys(errs).length > 0) return;
+
+    setSubmitting(true);
+    try {
+      await registerApi({
+        name: name.trim(),
+        email: email.trim(),
+        password,
+      });
+      await login(email.trim(), password);
+      navigate("/admin");
+    } catch (err) {
+      if (axios.isAxiosError(err) && err.response?.status === 409) {
+        setApiError("Bu e-posta zaten kayıtlı.");
+      } else {
+        setApiError(getErrorMessage(err));
+      }
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
     <>
-      {success && (
-        <p className="mesaj mesaj-basari">
-          Form geçerli. Gerçek kayıt Sprint 10'da eklenecek.
+      {apiError && (
+        <p className="mesaj mesaj-hata" role="alert">
+          {apiError}
         </p>
       )}
       <form className="form" noValidate onSubmit={handleSubmit}>
@@ -98,8 +128,8 @@ export default function RegisterPage() {
         </p>
 
         <p className="form-butonlar">
-          <button type="submit" className="buton">
-            Kayıt ol
+          <button type="submit" className="buton" disabled={submitting}>
+            {submitting ? "Kayıt yapılıyor..." : "Kayıt ol"}
           </button>
         </p>
       </form>

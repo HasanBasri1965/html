@@ -4,7 +4,7 @@ import EventCard from "./EventCard";
 
 export default function EventList({
   events,
-  emptyText = "Gösterilecek etkinlik yok."
+  emptyText = "Henüz etkinlik yok.",
 }: {
   events: CampusEvent[];
   emptyText?: string;
@@ -16,7 +16,7 @@ export default function EventList({
   return (
     <section className="etkinlik-listesi" aria-label="Etkinlikler">
       {events.map((event) => (
-        <EventCard key={event.id} event={event} />
+        <EventCard key={event._id} event={event} />
       ))}
     </section>
   );

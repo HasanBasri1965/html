@@ -9,33 +9,47 @@ const CATEGORIES = ["Seminer", "Atölye", "Söyleşi", "Yarışma"] as const;
 interface Props {
   initialData: EventFormData;
   submitText: string;
-  onSubmit: (data: EventFormData) => void;
+  serverError?: string;
+  onSubmit: (data: EventFormData) => Promise<void> | void;
 }
 
-export default function EventForm({ initialData, submitText, onSubmit }: Props) {
+export default function EventForm({ initialData, submitText, serverError, onSubmit }: Props) {
   const [data, setData] = useState<EventFormData>(initialData);
   const [errors, setErrors] = useState<EventFormErrors>({});
+  const [submitting, setSubmitting] = useState(false);
 
   function handleChange(
     e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
   ) {
     setData((prev) => ({
       ...prev,
-      [e.target.name]: e.target.value
+      [e.target.name]: e.target.value,
     }));
   }
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (submitting) return;
     const foundErrors = validateEvent(data);
     setErrors(foundErrors);
     if (Object.keys(foundErrors).length === 0) {
-      onSubmit(data);
+      setSubmitting(true);
+      try {
+        await onSubmit(data);
+      } finally {
+        setSubmitting(false);
+      }
     }
   }
 
   return (
     <form className="form" noValidate onSubmit={handleSubmit}>
+      {serverError && (
+        <p className="mesaj mesaj-hata" role="alert">
+          {serverError}
+        </p>
+      )}
+
       <p className="alan">
         <label htmlFor="title">Etkinlik Adı</label>
         <input
@@ -134,8 +148,8 @@ export default function EventForm({ initialData, submitText, onSubmit }: Props) 
       </p>
 
       <p className="form-butonlar">
-        <button type="submit" className="buton">
-          {submitText}
+        <button type="submit" className="buton" disabled={submitting}>
+          {submitting ? "Gönderiliyor..." : submitText}
         </button>
       </p>
     </form>
